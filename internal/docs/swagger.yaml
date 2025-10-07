@@ -1,0 +1,116 @@
+basePath: /api
+definitions:
+  handler.createReq:
+    properties:
+      amount:
+        example: 150000
+        minimum: 1
+        type: integer
+      currency:
+        example: IDR
+        type: string
+      method:
+        example: qris
+        type: string
+      provider:
+        description: midtrans | xendit
+        example: midtrans
+        type: string
+    required:
+    - amount
+    - currency
+    - method
+    - provider
+    type: object
+info:
+  contact: {}
+  description: Modular payment API integrating multiple providers (Sandbox/Midtrans/Xendit)
+  title: Payment Gateway Aggregator API
+  version: "1.0"
+paths:
+  /payments/create:
+    post:
+      consumes:
+      - application/json
+      description: Initiate a payment using chosen provider (sandbox, midtrans, xendit)
+      parameters:
+      - description: Payment Request Example
+        in: body
+        name: payload
+        required: true
+        schema:
+          $ref: '#/definitions/handler.createReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create new payment transaction
+      tags:
+      - Payments
+  /payments/status/{id}:
+    get:
+      parameters:
+      - description: Transaction ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Get payment status by ID
+      tags:
+      - Payments
+  /webhook/{provider}:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Provider name (sandbox|midtrans|xendit)
+        in: path
+        name: provider
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Provider webhook
+      tags:
+      - Webhooks
+swagger: "2.0"
