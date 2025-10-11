@@ -75,27 +75,29 @@ func (m *midtransProvider) CreatePayment(req CreatePaymentRequest) (CreatePaymen
 
 
 
-func (m *midtransProvider) HandleWebhook(c *gin.Context) (string, string, error) {
-	// 1) Parse JSON webhook (sesuai README)
+func (m *midtransProvider) HandleWebhook(c *gin.Context) (string, string, string, error) {
+	
 	var payload map[string]any
 	if err := json.NewDecoder(c.Request.Body).Decode(&payload); err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 
-	// 2) Ambil order_id
 	orderID, ok := payload["order_id"].(string)
 	if !ok || orderID == "" {
-		return "", "", errors.New("missing order_id in webhook payload")
+		return "", "", "", errors.New("missing order_id in webhook payload")
 	}
 
-	// 3) Tanyakan status pasti ke Midtrans (best practice resmi)
 	statusRes, midErr := m.core.CheckTransaction(orderID)
 	if midErr != nil {
-		return "", "", fmt.Errorf("midtrans check error: %s", midErr.GetMessage())
+		return "", "", "", fmt.Errorf("midtrans check error: %s", midErr.GetMessage())
 	}
 
-	// 4) Mapping ke status internal
-	return orderID, mapMidtransStatus(statusRes.TransactionStatus), nil
+	paymentType := ""
+	if paymentType == "" && statusRes.PaymentType != "" {
+		paymentType = statusRes.PaymentType
+	}
+
+	return orderID, mapMidtransStatus(statusRes.TransactionStatus), paymentType, nil
 }
 
 

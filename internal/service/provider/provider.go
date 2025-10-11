@@ -19,7 +19,7 @@ type CreatePaymentResult struct {
 type Provider interface {
 	Name() string
 	CreatePayment(req CreatePaymentRequest) (CreatePaymentResult, error)
-	HandleWebhook(c *gin.Context) (externalID string, newStatus string, err error)
+	HandleWebhook(c *gin.Context) (externalID string, newStatus string, paymentType string, err error)
 }
 
 

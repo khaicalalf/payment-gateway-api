@@ -21,25 +21,23 @@ type Config struct {
 
 
 	XenditAPIKey string
-	XenditBaseURL string
 }
 
 
 func Load() Config {
 	_ = godotenv.Load()
 	cfg := Config{
-	Env: env("APP_ENV", "development"),
-	Port: env("PORT", "8080"),
-	DBDriver: env("DB_DRIVER", "sqlite"),
-	DBSource: env("DB_SOURCE", "file:payment.db?cache=shared&mode=rwc"),
-
-
-	MidtransServerKey: env("MIDTRANS_SERVER_KEY", ""),
-	MidtransBaseURL: env("MIDTRANS_BASE_URL", "https://api.sandbox.midtrans.com"),
-
-
-	XenditAPIKey: env("XENDIT_API_KEY", ""),
-	XenditBaseURL: env("XENDIT_BASE_URL", "https://api.xendit.co"),
+		Env: env("APP_ENV", "development"),
+		Port: env("PORT", "8080"),
+		DBDriver: env("DB_DRIVER", "sqlite"),
+		DBSource: env("DB_SOURCE", "file:data/payment.db?_pragma=foreign_keys(1)&cache=shared"),
+		
+		
+		MidtransServerKey: env("MIDTRANS_SERVER_KEY", ""),
+		MidtransBaseURL: env("MIDTRANS_BASE_URL", ""),
+		
+		
+		XenditAPIKey: env("XENDIT_API_KEY", ""),
 	}
 	log.Printf("[config] env=%s port=%s db=%s", cfg.Env, cfg.Port, cfg.DBDriver)
 	return cfg

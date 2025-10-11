@@ -12,7 +12,7 @@ import (
 
 type PaymentService interface {
 	Create(amount int64, currency, method, providerName string) (*model.Transaction, error)
-	UpdateFromWebhook(providerName string, externalID, newStatus string, raw any) (*model.Transaction, error)
+	UpdateFromWebhook(providerName string, externalID, newStatus string, PaymentType string, raw any) (*model.Transaction, error)
 	Get(id string) (*model.Transaction, error)
 	Registry() *provider.Registry
 }
@@ -50,28 +50,29 @@ func (s *paymentService) Create(amount int64, currency, method, providerName str
 }
 
 
-func (s *paymentService) UpdateFromWebhook(providerName string, externalID, newStatus string, raw any) (*model.Transaction, error) {
-trx, err := s.repo.FindByExternalID(externalID)
-if err != nil { return nil, err }
-switch newStatus {
-case "paid":
-trx.Status = model.StatusPaid
-case "failed":
-trx.Status = model.StatusFailed
-case "expired":
-trx.Status = model.StatusExpired
-default:
-trx.Status = model.StatusPending
-}
-b, _ := json.Marshal(raw)
-trx.RawPayload = string(b)
-if err := s.repo.Update(trx); err != nil { return nil, err }
-return trx, nil
+func (s *paymentService) UpdateFromWebhook(providerName string, externalID, newStatus string, PaymentType string, raw any) (*model.Transaction, error) {
+	trx, err := s.repo.FindByExternalID(externalID)
+	if err != nil { return nil, err }
+	switch newStatus {
+	case "paid":
+		trx.Status = model.StatusPaid
+	case "failed":
+		trx.Status = model.StatusFailed
+	case "expired":
+		trx.Status = model.StatusExpired
+	default:
+		trx.Status = model.StatusPending
+	}
+	trx.Method = PaymentType
+	b, _ := json.Marshal(raw)
+	trx.RawPayload = string(b)
+	if err := s.repo.Update(trx); err != nil { return nil, err }
+	return trx, nil
 }
 
 
 func (s *paymentService) Get(id string) (*model.Transaction, error) {
-return s.repo.FindByID(id)
+	return s.repo.FindByID(id)
 }
 
 

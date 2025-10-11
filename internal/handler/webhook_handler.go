@@ -31,11 +31,11 @@ func (h *WebhookHandler) Handle(c *gin.Context) {
 	if !ok { c.JSON(http.StatusNotFound, gin.H{"error": "provider not found"}); return }
 	
 	
-	extID, status, err := p.HandleWebhook(c)
+	extID, status, paymentType, err := p.HandleWebhook(c)
 	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()}); return }
 	var raw any
 	_ = c.ShouldBindJSON(&raw)
-	trx, err := h.svc.UpdateFromWebhook(providerName, extID, status, raw)
+	trx, err := h.svc.UpdateFromWebhook(providerName, extID, status, paymentType, raw)
 	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()}); return }
 	c.JSON(http.StatusOK, gin.H{"ok": true, "transaction": trx})
 }

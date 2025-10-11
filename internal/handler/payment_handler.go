@@ -8,10 +8,14 @@ import (
 )
 
 
-type PaymentHandler struct { svc service.PaymentService }
+type PaymentHandler struct { 
+	svc service.PaymentService 
+}
 
 
-func NewPaymentHandler(s service.PaymentService) *PaymentHandler { return &PaymentHandler{svc: s} }
+func NewPaymentHandler(s service.PaymentService) *PaymentHandler { 
+	return &PaymentHandler{svc: s} 
+}
 
 
 type createReq struct {
@@ -55,6 +59,11 @@ func (h *PaymentHandler) Create(c *gin.Context) {
 func (h *PaymentHandler) GetStatus(c *gin.Context) {
 	id := c.Param("id")
 	trx, err := h.svc.Get(id)
-	if err != nil { c.JSON(http.StatusNotFound, gin.H{"error": "not found"}); return }
+	if err != nil { 
+		c.JSON(http.StatusNotFound, gin.H{
+		"error": "not found",
+		}); 
+	return 
+	}
 	c.JSON(http.StatusOK, trx)
 }
