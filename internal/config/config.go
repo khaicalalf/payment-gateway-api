@@ -29,8 +29,8 @@ func Load() Config {
 	cfg := Config{
 		Env: env("APP_ENV", "development"),
 		Port: env("PORT", "8080"),
-		DBDriver: env("DB_DRIVER", "sqlite"),
-		DBSource: env("DB_SOURCE", "file:data/payment.db?_pragma=foreign_keys(1)&cache=shared"),
+		DBDriver: env("DB_DRIVER", ""),
+		DBSource: env("DB_SOURCE", ""),
 		
 		
 		MidtransServerKey: env("MIDTRANS_SERVER_KEY", ""),

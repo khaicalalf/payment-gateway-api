@@ -25,24 +25,30 @@ type transactionRepo struct { db *gorm.DB }
 
 func NewDB(cfg config.Config) (*gorm.DB, error) {
 	var (
-	db *gorm.DB
-	err error
+		db  *gorm.DB
+		err error
 	)
+
 	switch cfg.DBDriver {
 	case "postgres":
-	    db, err = gorm.Open(postgres.Open(cfg.DBSource), &gorm.Config{})
+		db, err = gorm.Open(postgres.Open(cfg.DBSource), &gorm.Config{})
 	case "sqlite":
 		db, err = gorm.Open(sqlite.Dialector{
-			DriverName: "sqlite", // ✅ pakai modernc driver
+			DriverName: "sqlite",
 			DSN:        cfg.DBSource,
 		}, &gorm.Config{})
-
 	default:
 		return nil, fmt.Errorf("unsupported DB driver: %s", cfg.DBDriver)
 	}
 
-	if err != nil { return nil, err }
-	if err := db.AutoMigrate(&model.Transaction{}); err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
+
+	if err := db.AutoMigrate(&model.Transaction{}); err != nil {
+		return nil, err
+	}
+
 	return db, nil
 }
 
