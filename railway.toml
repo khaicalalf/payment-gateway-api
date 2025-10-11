@@ -1,0 +1,5 @@
+[build]
+command = "go build -o app ./cmd"
+
+[deploy]
+startCommand = "./app"
